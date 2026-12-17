@@ -80,7 +80,5 @@ Route::middleware('auth')->group(function () {
         Route::get('/members/create', [AdminAccessController::class, 'createMember'])->name('members.create');
         Route::post('/members', [AdminAccessController::class, 'storeMember'])->name('members.store');
         Route::post('/members/lookup', [AdminAccessController::class, 'lookupMember'])->name('members.lookup');
-
-
     });
 });
