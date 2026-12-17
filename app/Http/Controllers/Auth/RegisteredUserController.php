@@ -3,14 +3,19 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\WelcomeMemberMail;
 use App\Models\User;
 use App\Services\LegacyMemberLookupService;
 use App\Services\NusetaIdService;
+use App\Services\OnfonSmsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Throwable;
 
 class RegisteredUserController extends Controller
 {
@@ -18,18 +23,30 @@ class RegisteredUserController extends Controller
     {
         $verifiedContact = session('member_registration_verified');
 
-        if (! is_array($verifiedContact) || ($verifiedContact['expires_at'] ?? 0) < now()->timestamp) {
+        if (! is_array($verifiedContact)
+            || ($verifiedContact['expires_at'] ?? 0) < now()->timestamp) {
             return redirect()->route('member-access.show');
         }
 
-        return view('auth.register', ['verifiedContact' => $verifiedContact]);
+        return view('auth.register', [
+            'verifiedContact' => $verifiedContact,
+        ]);
     }
 
-    public function store(Request $request, LegacyMemberLookupService $legacyLookup, NusetaIdService $nusetaIds): RedirectResponse
-    {
-        $verifiedContact = $request->session()->get('member_registration_verified');
+    public function store(
+        Request $request,
+        LegacyMemberLookupService $legacyLookup,
+        NusetaIdService $nusetaIds,
+        OnfonSmsService $onfonSms
+    ): RedirectResponse {
 
-        if (! is_array($verifiedContact) || ($verifiedContact['expires_at'] ?? 0) < now()->timestamp) {
+        $verifiedContact = $request->session()->get(
+            'member_registration_verified'
+        );
+
+        if (! is_array($verifiedContact)
+            || ($verifiedContact['expires_at'] ?? 0) < now()->timestamp) {
+
             $request->session()->forget('member_registration_verified');
 
             return redirect()->route('member-access.show');
@@ -40,43 +57,98 @@ class RegisteredUserController extends Controller
             'title' => ['required', 'in:Mr.,Ms.,Mrs.,Prof,Dr.,Pastor,Reverend'],
             'email' => ['required', 'string', 'email', 'max:255'],
             'phone' => ['required', 'string', 'regex:/^[0-9+() -]{7,32}$/'],
+
             'whatsapp_same_as_phone' => ['sometimes', 'boolean'],
-            'whatsapp_phone' => ['exclude_if:whatsapp_same_as_phone,1', 'required', 'string', 'regex:/^[0-9+() -]{7,32}$/'],
+
+            'whatsapp_phone' => [
+                'exclude_if:whatsapp_same_as_phone,1',
+                'required',
+                'string',
+                'regex:/^[0-9+() -]{7,32}$/',
+            ],
+
             'current_location' => ['required', 'string', 'max:160'],
             'gender' => ['required', 'in:MALE,FEMALE'],
-            'membership_type' => ['required', 'in:STUDENT,EX-STUDENT,ASSOCIATE,AFFILIATE'],
-            'institution' => ['nullable', 'string', 'max:255', 'required_if:membership_type,STUDENT'],
-            'region' => ['exclude_if:membership_type,STUDENT', 'required', 'in:NAKURU,NAIROBI'],
+
+            'membership_type' => [
+                'required',
+                'in:STUDENT,EX-STUDENT,ASSOCIATE,AFFILIATE',
+            ],
+
+            'institution' => [
+                'nullable',
+                'string',
+                'max:255',
+                'required_if:membership_type,STUDENT',
+            ],
+
+            'region' => [
+                'exclude_if:membership_type,STUDENT',
+                'required',
+                'in:NAKURU,NAIROBI',
+            ],
+
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
+        // Confirm that the submitted mobile is the verified mobile.
         if (($verifiedContact['channel'] ?? null) !== 'sms'
-            || $this->digits($validated['phone']) !== $this->digits((string) ($verifiedContact['mobile'] ?? ''))) {
-            return redirect()->route('member-access.show')->withErrors(['phone' => 'Verify your mobile number before creating your account.']);
+            || $this->digits($validated['phone'])
+                !== $this->digits((string) ($verifiedContact['mobile'] ?? ''))) {
+
+            return redirect()->route('member-access.show')
+                ->withErrors([
+                    'phone' => 'Verify your mobile number before creating your account.',
+                ]);
         }
 
+        // Prevent duplicate accounts.
         $emailExists = User::query()
-            ->whereRaw('LOWER(email) = ?', [Str::lower($validated['email'])])
+            ->whereRaw('LOWER(email) = ?', [
+                Str::lower($validated['email']),
+            ])
             ->exists();
-        $phoneVariants = $legacyLookup->mobileVariants($validated['phone']);
+
+        $phoneVariants = $legacyLookup->mobileVariants(
+            $validated['phone']
+        );
+
         $phoneExists = $phoneVariants !== []
-            && User::query()->whereIn('phone', $phoneVariants)->exists();
+            && User::query()
+                ->whereIn('phone', $phoneVariants)
+                ->exists();
 
         if ($emailExists || $phoneExists) {
+
             $request->session()->forget('member_registration_verified');
-            $loginIdentifier = $emailExists ? $validated['email'] : $validated['phone'];
+
+            $loginIdentifier = $emailExists
+                ? $validated['email']
+                : $validated['phone'];
 
             return redirect()->route('login')
-                ->with('status', 'An account already uses one of these details. Sign in with your email or mobile number and password.')
-                ->withInput(['identifier' => $loginIdentifier]);
+                ->with(
+                    'status',
+                    'An account already uses one of these details. Sign in with your email or mobile number and password.'
+                )
+                ->withInput([
+                    'identifier' => $loginIdentifier,
+                ]);
         }
 
+        // Create the member account.
         $user = User::create([
             'name' => $validated['name'],
             'title' => $validated['title'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
-            'whatsapp_phone' => ($validated['whatsapp_same_as_phone'] ?? false) ? $validated['phone'] : $validated['whatsapp_phone'],
+
+            'whatsapp_phone' => (
+                $validated['whatsapp_same_as_phone'] ?? false
+            )
+                ? $validated['phone']
+                : $validated['whatsapp_phone'],
+
             'current_location' => $validated['current_location'],
             'gender' => $validated['gender'],
             'membership_type' => $validated['membership_type'],
@@ -85,14 +157,61 @@ class RegisteredUserController extends Controller
             'password' => $validated['password'],
             'password_setup_required' => false,
         ]);
+
+        // Assign NUSETA membership ID.
         $nusetaIds->assignForNewMember($user);
+
+        // Assign default membership role.
         $user->assignRole('MEMBER');
 
-        Auth::login($user);
-        $request->session()->regenerate();
-        $request->session()->forget('member_registration_verified');
+        // Send account creation email.
+        try {
+            Mail::to($user->email)->send(
+                new WelcomeMemberMail($user)
+            );
 
-        return redirect()->route('profile.edit')->with('status', 'Your member account is ready. Review your profile and access member services.');
+        } catch (Throwable $exception) {
+
+            Log::error('NUSETA welcome email failed.', [
+                'user_id' => $user->id,
+                'exception' => $exception->getMessage(),
+            ]);
+        }
+
+        // Send account creation SMS.
+        try {
+            $smsMessage = "Welcome to NUSETA, {$user->name}! "
+                . "Your member account has been successfully created. "
+                . "You can now sign in at "
+                . url('/login');
+
+            $onfonSms->sendSingle(
+                $user->phone,
+                $smsMessage
+            );
+
+        } catch (Throwable $exception) {
+
+            Log::error('NUSETA welcome SMS failed.', [
+                'user_id' => $user->id,
+                'exception' => $exception->getMessage(),
+            ]);
+        }
+
+        // Log in the newly registered member.
+        Auth::login($user);
+
+        $request->session()->regenerate();
+
+        $request->session()->forget(
+            'member_registration_verified'
+        );
+
+        return redirect()->route('profile.edit')
+            ->with(
+                'status',
+                'Your member account is ready. Review your profile and access member services.'
+            );
     }
 
     private function digits(string $value): string
