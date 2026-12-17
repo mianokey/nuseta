@@ -5471,3 +5471,1062 @@ button {
     margin: 0;
 }
 
+
+.admin-communications-page {
+    --comm-blue: #00096A;
+    --comm-orange: #EF4700;
+    --comm-muted: #788196;
+    --comm-border: #edf0f5;
+    --comm-bg: #f7f8fb;
+    color: #20283a;
+    width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+}
+
+.admin-communications-page *,
+.communication-modal * {
+    box-sizing: border-box;
+}
+
+.admin-communications-page .member-dashboard-container {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.admin-communications-page .member-dashboard-layout {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    gap: 22px;
+}
+
+.admin-communications-page .member-dashboard-main {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+}
+
+/* HEADING */
+
+.communication-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 5px 0 25px;
+}
+
+.communication-eyebrow {
+    color: var(--comm-orange);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.communication-heading h1 {
+    margin: 5px 0;
+    color: var(--comm-blue);
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 750;
+    letter-spacing: -1px;
+    overflow-wrap: anywhere;
+}
+
+.communication-heading p,
+.communication-filter-card p,
+.communication-list-header p {
+    margin: 0;
+    color: var(--comm-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.communication-heading-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    background: #eef0fa;
+    color: var(--comm-blue);
+    font-size: 19px;
+}
+
+/* ALERT */
+
+.communication-alert {
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.communication-alert.success {
+    background: #ecf9f0;
+    color: #16733b;
+}
+
+/* STATISTICS */
+
+.communication-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.communication-stat {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    padding: 19px;
+    background: #fff;
+    border: 1px solid var(--comm-border);
+    border-radius: 12px;
+}
+
+.stat-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 39px;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+}
+
+.stat-icon.total {
+    background: #eff1fb;
+    color: var(--comm-blue);
+}
+
+.stat-icon.sent {
+    background: #eaf8ef;
+    color: #16834a;
+}
+
+.stat-icon.page {
+    background: #fff2e9;
+    color: var(--comm-orange);
+}
+
+.communication-stat span {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--comm-muted);
+    font-size: 11px;
+}
+
+.communication-stat strong {
+    color: var(--comm-blue);
+    font-size: 23px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+/* FILTERS */
+
+.communication-filter-card,
+.communication-list-card {
+    width: 100%;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--comm-border);
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.communication-filter-card {
+    margin-bottom: 20px;
+    padding: 20px;
+}
+
+.filter-top,
+.communication-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.filter-top h3,
+.communication-list-header h3 {
+    margin: 0 0 4px;
+    color: var(--comm-blue);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.filter-reset {
+    color: var(--comm-muted);
+    font-size: 12px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.filter-reset:hover {
+    color: var(--comm-orange);
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(100px, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.filter-field {
+    min-width: 0;
+}
+
+.filter-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: #596276;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.filter-field input,
+.filter-field select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 41px;
+    padding: 0 11px;
+    border: 1px solid #e6e9f0;
+    border-radius: 7px;
+    background: #fff;
+    color: #30394b;
+    font-size: 12px;
+    outline: none;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    border-color: var(--comm-blue);
+    box-shadow: 0 0 0 3px rgba(0,9,106,.06);
+}
+
+.search-input {
+    position: relative;
+    min-width: 0;
+}
+
+.search-input i {
+    position: absolute;
+    left: 12px;
+    top: 14px;
+    color: #9ba3b2;
+    font-size: 12px;
+}
+
+.search-input input {
+    padding-left: 34px;
+}
+
+.filter-submit {
+    min-width: 0;
+}
+
+.filter-submit button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 41px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--comm-blue);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.filter-submit button:hover {
+    background: #101a88;
+}
+
+/* LIST HEADER */
+
+.communication-list-header {
+    padding: 19px 21px;
+    margin: 0;
+    border-bottom: 1px solid var(--comm-border);
+}
+
+.record-count {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #f2f3f8;
+    color: #657087;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+/* COMMUNICATION ITEMS */
+
+.communication-item {
+    display: flex;
+    gap: 14px;
+    min-width: 0;
+    padding: 19px 21px;
+    border-bottom: 1px solid var(--comm-border);
+    transition: background .2s ease;
+}
+
+.communication-item:hover {
+    background: #fcfcfe;
+}
+
+.communication-item:last-of-type {
+    border-bottom: 0;
+}
+
+.communication-item-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 39px;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    font-size: 15px;
+}
+
+.communication-item-icon.email {
+    color: #4656a0;
+    background: #eef0fb;
+}
+
+.communication-item-icon.sms {
+    color: #16834a;
+    background: #eaf8ef;
+}
+
+.communication-item-content {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.communication-item-top,
+.communication-item-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.communication-member {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    min-width: 0;
+}
+
+.communication-member strong {
+    color: #252e40;
+    font-size: 13px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.communication-member > span {
+    color: #929aaa;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.communication-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: capitalize;
+}
+
+.communication-status > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.communication-status.sent {
+    color: #16834a;
+    background: #eaf8ef;
+}
+
+.communication-status.failed {
+    color: #c23a35;
+    background: #fff0ef;
+}
+
+.communication-status.pending {
+    color: #a56a10;
+    background: #fff6e6;
+}
+
+.communication-subject {
+    margin-top: 9px;
+    color: var(--comm-blue);
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.communication-preview {
+    margin: 5px 0 12px;
+    color: #747e91;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.communication-item-bottom {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.communication-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 15px;
+    min-width: 0;
+}
+
+.communication-meta span {
+    color: #929aaa;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.communication-meta i {
+    margin-right: 4px;
+}
+
+.communication-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 7px 11px;
+    border: 1px solid #e7eaf1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--comm-blue);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.communication-view-btn:hover {
+    border-color: var(--comm-blue);
+    background: var(--comm-blue);
+    color: #fff;
+}
+
+/* EMPTY STATE */
+
+.communication-empty {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 15px;
+    border-radius: 15px;
+    background: #f0f2fa;
+    color: var(--comm-blue);
+    font-size: 21px;
+}
+
+.communication-empty h3 {
+    margin: 0 0 7px;
+    color: var(--comm-blue);
+    font-size: 16px;
+}
+
+.communication-empty p {
+    color: var(--comm-muted);
+    font-size: 12px;
+}
+
+.communication-empty a {
+    color: var(--comm-orange);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* PAGINATION */
+
+.communication-pagination {
+    padding: 17px 20px;
+    border-top: 1px solid var(--comm-border);
+    overflow-x: auto;
+}
+
+.communication-pagination nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+/* MODAL */
+
+.communication-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.communication-modal.open {
+    display: flex;
+}
+
+.communication-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 22, 45, .57);
+    backdrop-filter: blur(3px);
+}
+
+.communication-modal-dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 650px;
+    max-height: min(85vh, 850px);
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 25px 80px rgba(0,0,0,.2);
+    animation: communicationModalIn .2s ease;
+}
+
+@keyframes communicationModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.communication-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--comm-border);
+}
+
+.communication-modal-header span {
+    color: var(--comm-orange);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.communication-modal-header h2 {
+    margin: 4px 0 0;
+    color: var(--comm-blue);
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.modal-close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #f2f3f7;
+    color: #5c6577;
+    cursor: pointer;
+}
+
+.communication-modal-body {
+    padding: 22px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.modal-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 170px;
+    color: var(--comm-muted);
+    font-size: 12px;
+}
+
+.loading-spinner {
+    width: 28px;
+    height: 28px;
+    margin-bottom: 12px;
+    border: 3px solid #e9ebf2;
+    border-top-color: var(--comm-blue);
+    border-radius: 50%;
+    animation: commSpin .8s linear infinite;
+}
+
+@keyframes commSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.modal-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.modal-detail {
+    min-width: 0;
+    padding: 12px;
+    border-radius: 9px;
+    background: #f7f8fb;
+}
+
+.modal-detail span {
+    display: block;
+    margin-bottom: 5px;
+    color: #8790a1;
+    font-size: 10px;
+}
+
+.modal-detail strong {
+    color: #30394b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.modal-message {
+    padding: 17px;
+    border: 1px solid var(--comm-border);
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.modal-message h4 {
+    margin: 0 0 12px;
+    color: var(--comm-blue);
+    font-size: 13px;
+}
+
+.modal-message-content {
+    color: #515b6e;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.modal-error {
+    margin-top: 15px;
+    padding: 13px;
+    border-radius: 8px;
+    background: #fff0ef;
+    color: #a52b26;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.modal-provider-response {
+    margin-top: 15px;
+    min-width: 0;
+}
+
+.modal-provider-response pre {
+    max-width: 100%;
+    max-height: 250px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f5f6f9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: auto;
+    font-size: 11px;
+}
+
+.communication-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    padding: 14px 22px;
+    border-top: 1px solid var(--comm-border);
+}
+
+.communication-modal-footer button {
+    min-height: 38px;
+    padding: 9px 19px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--comm-blue);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* TABLETS AND SMALL LAPTOPS */
+
+@media (max-width: 1100px) {
+    .filter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .search-field {
+        grid-column: span 2;
+    }
+
+    .filter-submit {
+        grid-column: span 1;
+    }
+}
+
+/* TABLETS */
+
+@media (max-width: 767px) {
+    .admin-communications-page .member-dashboard-layout {
+        gap: 12px;
+    }
+
+    .communication-heading {
+        margin-bottom: 18px;
+    }
+
+    .communication-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .communication-stat {
+        align-items: flex-start;
+        gap: 8px;
+        padding: 12px 9px;
+    }
+
+    .stat-icon {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .communication-stat span {
+        font-size: 10px;
+    }
+
+    .communication-stat strong {
+        font-size: 19px;
+    }
+
+    .communication-filter-card {
+        padding: 15px;
+    }
+
+    .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+
+    .search-field {
+        grid-column: span 2;
+    }
+
+    .filter-submit {
+        grid-column: span 2;
+    }
+
+    .filter-submit button {
+        width: 100%;
+    }
+
+    .communication-item {
+        padding: 16px 13px;
+        gap: 10px;
+    }
+
+    .communication-item-top {
+        align-items: flex-start;
+    }
+
+    .communication-item-bottom {
+        align-items: flex-start;
+    }
+
+    .communication-meta {
+        width: 100%;
+        gap: 9px 12px;
+    }
+
+    .communication-view-btn {
+        margin-top: 5px;
+    }
+}
+
+/* MOBILE PHONES */
+
+@media (max-width: 480px) {
+    .admin-communications-page .member-dashboard-layout {
+        display: block;
+        width: 100%;
+    }
+
+    .admin-communications-page .member-dashboard-main {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .communication-heading {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .communication-heading h1 {
+        font-size: 24px;
+    }
+
+    .communication-heading p {
+        font-size: 12px;
+    }
+
+    .communication-heading-icon {
+        flex-basis: 38px;
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        font-size: 15px;
+    }
+
+    .communication-stats {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .communication-stat {
+        align-items: center;
+        padding: 11px 13px;
+    }
+
+    .stat-icon {
+        flex-basis: 35px;
+        width: 35px;
+        height: 35px;
+    }
+
+    .communication-stat strong {
+        font-size: 20px;
+    }
+
+    .filter-top {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .filter-reset {
+        align-self: flex-start;
+    }
+
+    .filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .search-field,
+    .filter-submit {
+        grid-column: auto;
+    }
+
+    .communication-list-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+        padding: 15px;
+    }
+
+    .communication-item {
+        padding: 14px 11px;
+        gap: 9px;
+    }
+
+    .communication-item-icon {
+        flex-basis: 33px;
+        width: 33px;
+        height: 33px;
+        font-size: 13px;
+    }
+
+    .communication-item-top {
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .communication-member {
+        gap: 5px;
+    }
+
+    .communication-status {
+        align-self: flex-start;
+    }
+
+    .communication-subject {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .communication-preview {
+        font-size: 11px;
+    }
+
+    .communication-item-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .communication-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+    }
+
+    .communication-view-btn {
+        width: 100%;
+        min-height: 38px;
+        margin-top: 5px;
+    }
+
+    .communication-pagination {
+        padding: 12px;
+    }
+
+    /* Full-screen style message modal on phones */
+
+    .communication-modal {
+        padding: 8px;
+        align-items: center;
+    }
+
+    .communication-modal-dialog {
+        width: 100%;
+        max-width: none;
+        max-height: 94dvh;
+        border-radius: 12px;
+    }
+
+    .communication-modal-header {
+        padding: 15px;
+    }
+
+    .communication-modal-header h2 {
+        font-size: 17px;
+    }
+
+    .communication-modal-body {
+        padding: 14px;
+    }
+
+    .modal-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .modal-detail {
+        padding: 10px;
+    }
+
+    .modal-message {
+        padding: 13px;
+    }
+
+    .modal-message-content {
+        font-size: 12px;
+    }
+
+    .communication-modal-footer {
+        padding: 12px 15px;
+    }
+
+    .communication-modal-footer button {
+        width: 100%;
+    }
+}
+
+/* VERY SMALL PHONES */
+
+@media (max-width: 350px) {
+    .communication-heading h1 {
+        font-size: 21px;
+    }
+
+    .communication-heading-icon {
+        display: none;
+    }
+
+    .communication-item {
+        gap: 7px;
+        padding: 12px 8px;
+    }
+
+    .communication-item-icon {
+        flex-basis: 29px;
+        width: 29px;
+        height: 29px;
+    }
+
+    .communication-member strong {
+        font-size: 12px;
+    }
+
+    .communication-meta span {
+        font-size: 9px;
+    }
+
+    .record-count {
+        font-size: 10px;
+    }
+}

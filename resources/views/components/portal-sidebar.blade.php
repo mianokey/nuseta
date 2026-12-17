@@ -10,14 +10,12 @@
         </summary>
 
         <nav>
-            <a class="{{ $active === 'dashboard' ? 'active' : '' }}"
-               href="{{ route('dashboard') }}">
+            <a class="{{ $active === 'dashboard' ? 'active' : '' }}" href="{{ route('dashboard') }}">
                 <i class="fas fa-gauge-high"></i>
                 Overview
             </a>
 
-            <a class="{{ $active === 'profile' ? 'active' : '' }}"
-               href="{{ route('profile.edit') }}">
+            <a class="{{ $active === 'profile' ? 'active' : '' }}" href="{{ route('profile.edit') }}">
                 <i class="fas fa-user-pen"></i>
                 My profile
             </a>
@@ -27,17 +25,17 @@
                 Change password
             </a>
 
-            <a class="{{ $active === 'missions' ? 'active' : '' }}"
-               href="{{ route('member.missions.index') }}">
+            <a class="{{ $active === 'missions' ? 'active' : '' }}" href="{{ route('member.missions.index') }}">
                 <i class="fas fa-calendar-check"></i>
                 Mission participation
             </a>
 
-            <span>
+            <a class="{{ $active === 'member.communications.index' ? 'active' : '' }}"
+                href="{{ route('member.communications.index') }}">
                 <i class="fas fa-envelope"></i>
                 Communications
-                <small>Coming soon</small>
-            </span>
+            </a>
+
 
             <span>
                 <i class="fas fa-hand-holding-heart"></i>
@@ -57,63 +55,62 @@
     {{-- Admin Tools --}}
     @canany(['MANAGE MISSIONS', 'MANAGE USERS'])
 
-        <details class="dashboard-nav-group" open>
+    <details class="dashboard-nav-group" open>
 
-            <summary>
-                <i class="fas fa-screwdriver-wrench"></i>
-                Admin tools
-            </summary>
+        <summary>
+            <i class="fas fa-screwdriver-wrench"></i>
+            Admin tools
+        </summary>
 
-            <nav>
+        <nav>
 
-                {{-- Mission Management --}}
-                @can('MANAGE MISSIONS')
-                    <a class="{{ $active === 'admin-missions' ? 'active' : '' }}"
-                       href="{{ route('admin.missions.index') }}">
-                        <i class="fas fa-calendar-days"></i>
-                        Mission setup
-                    </a>
-                @endcan
+            {{-- Mission Management --}}
+            @can('MANAGE MISSIONS')
+            <a class="{{ $active === 'admin-missions' ? 'active' : '' }}" href="{{ route('admin.missions.index') }}">
+                <i class="fas fa-calendar-days"></i>
+                Mission setup
+            </a>
+            @endcan
 
+            @can('MANAGE USERS')
+            <a class="{{ $active === 'admin-communications' ? 'active' : '' }}"
+                href="{{ route('admin.access.communications.index') }}">
+                <i class="fas fa-envelope-open-text"></i>
+                Communications
+            </a>
+            @endcan
 
-                {{-- Roles and Permissions --}}
-                @can('MANAGE USERS')
+            {{-- Roles and Permissions --}}
+            @can('MANAGE USERS')
 
-                    <a class="{{ $active === 'admin-access' ? 'active' : '' }}"
-                       href="{{ route('admin.access.index') }}">
-                        <i class="fas fa-user-shield"></i>
-                        Roles & permissions
-                    </a>
+            <a class="{{ $active === 'admin-access' ? 'active' : '' }}" href="{{ route('admin.access.index') }}">
+                <i class="fas fa-user-shield"></i>
+                Roles & permissions
+            </a>
 
-                    <a class="{{ $active === 'admin-members' ? 'active' : '' }}"
-                       href="{{ route('admin.access.members.index') }}">
-                        <i class="fas fa-users-gear"></i>
-                        Members & roles
-                    </a>
+            <a class="{{ $active === 'admin-members' ? 'active' : '' }}"
+                href="{{ route('admin.access.members.index') }}">
+                <i class="fas fa-users-gear"></i>
+                Members & roles
+            </a>
 
-                    <a class="{{ $active === 'admin-permissions' ? 'active' : '' }}"
-                       href="{{ route('admin.access.permissions.index') }}">
-                        <i class="fas fa-key"></i>
-                        Permissions
-                    </a>
+            <a class="{{ $active === 'admin-permissions' ? 'active' : '' }}"
+                href="{{ route('admin.access.permissions.index') }}">
+                <i class="fas fa-key"></i>
+                Permissions
+            </a>
 
-                    <a class="{{ $active === 'admin-create-user' ? 'active' : '' }}"
-                       href="{{ route('admin.access.members.create') }}">
-                        <i class="fas fa-user-plus"></i>
-                        Create User account
-                    </a>
+            <a class="{{ $active === 'admin-create-user' ? 'active' : '' }}"
+                href="{{ route('admin.access.members.create') }}">
+                <i class="fas fa-user-plus"></i>
+                Create User account
+            </a>
 
-                    <a class="{{ $active === 'admin-communications' ? 'active' : '' }}"
-                       href="{{ route('admin.access.members.create') }}">
-                        <i class="fas fa-envelope-open-text"></i>
-                        Communications
-                    </a>
+            @endcan
 
-                @endcan
+        </nav>
 
-            </nav>
-
-        </details>
+    </details>
 
     @endcanany
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\UserCommunication;
 use App\Services\LegacyMemberLookupService;
 use App\Services\NusetaIdService;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,33 +21,58 @@ use Illuminate\Support\Collection;
 
 class AdminAccessController extends Controller
 {
-    public function members(Request $request): View
-    {
-        $search = trim((string) $request->query('search', ''));
+public function members(Request $request): View
+{
+    $filters = $request->validate([
+        'search' => ['nullable', 'string', 'max:150'],
+        'role' => ['nullable', 'integer', 'exists:roles,id'],
+    ]);
 
-        $members = User::query()
-            ->with('roles')
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($query) use ($search): void {
-                    $query->where('name', 'like', '%'.$search.'%')
-                        ->orWhere('email', 'like', '%'.$search.'%')
-                        ->orWhere('phone', 'like', '%'.$search.'%')
-                        ->orWhere('nuseta_id', 'like', '%'.$search.'%');
-                });
-            })
-            ->orderBy('name')
-            ->paginate(20)
-            ->withQueryString();
+    $search = trim((string) ($filters['search'] ?? ''));
+    $roleFilter = $filters['role'] ?? '';
 
-        return view('pages.admin-member-roles', [
-            'members' => $members,
-            'roles' => Role::query()
-                ->where('guard_name', 'web')
-                ->orderBy('name')
-                ->get(),
-            'search' => $search,
-        ]);
-    }
+    $members = User::query()
+        ->select([
+            'id',
+            'name',
+            'email',
+            'phone',
+            'nuseta_id',
+        ])
+        ->with(['roles' => function ($query) {
+            $query->select('roles.id', 'roles.name');
+        }])
+        ->when($search !== '', function (Builder $query) use ($search): void {
+            $query->where(function (Builder $query) use ($search): void {
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%')
+                    ->orWhere('phone', 'like', '%'.$search.'%')
+                    ->orWhere('nuseta_id', 'like', '%'.$search.'%');
+            });
+        })
+        ->when($roleFilter !== '', function (Builder $query) use ($roleFilter): void {
+            $query->whereHas('roles', function (Builder $roleQuery) use ($roleFilter): void {
+                $roleQuery->where('roles.id', $roleFilter)
+                    ->where('roles.guard_name', 'web');
+            });
+        })
+        ->orderBy('name')
+        ->paginate(15)
+        ->withQueryString();
+
+    $roles = Role::query()
+        ->where('guard_name', 'web')
+        ->orderBy('name')
+        ->get(['id', 'name']);
+
+    return view('pages.admin-member-roles', [
+        'members' => $members,
+        'roles' => $roles,
+        'search' => $search,
+        'roleFilter' => (string) $roleFilter,
+    ]);
+}
+
 
     public function updateMemberRoles(Request $request, User $user): RedirectResponse
     {
@@ -602,4 +628,159 @@ private function existingAccountMatches(
                 '. The member must use Forgot Password and verify their registered email or phone to set their password.'
             );
     }
+        /*
+    |--------------------------------------------------------------------------
+    | COMMUNICATIONS - ADMIN AND MEMBER VIEWS
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Display all member communications to authorized administrators.
+     */
+    public function communications(Request $request): View
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'channel' => ['nullable', Rule::in(['SMS', 'EMAIL'])],
+            'status' => ['nullable', Rule::in(['PENDING', 'SENT', 'FAILED'])],
+            'date_from' => ['nullable', 'date'],
+            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+        ]);
+
+        $search = trim((string) ($filters['search'] ?? ''));
+
+        $communications = UserCommunication::query()
+            ->with(['user:id,name,email,nuseta_id'])
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('recipient', 'like', '%'.$search.'%')
+                        ->orWhere('subject', 'like', '%'.$search.'%')
+                        ->orWhere('message', 'like', '%'.$search.'%')
+                        ->orWhereHas('user', function (Builder $userQuery) use ($search): void {
+                            $userQuery->where('name', 'like', '%'.$search.'%')
+                                ->orWhere('email', 'like', '%'.$search.'%')
+                                ->orWhere('nuseta_id', 'like', '%'.$search.'%');
+                        });
+                });
+            })
+            ->when(! empty($filters['channel']), function (Builder $query) use ($filters): void {
+                $query->where('channel', $filters['channel']);
+            })
+            ->when(! empty($filters['status']), function (Builder $query) use ($filters): void {
+                $query->where('status', $filters['status']);
+            })
+            ->when(! empty($filters['date_from']), function (Builder $query) use ($filters): void {
+                $query->whereDate('created_at', '>=', $filters['date_from']);
+            })
+            ->when(! empty($filters['date_to']), function (Builder $query) use ($filters): void {
+                $query->whereDate('created_at', '<=', $filters['date_to']);
+            })
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('pages.admin-communications', [
+            'communications' => $communications,
+            'search' => $search,
+            'channel' => $filters['channel'] ?? '',
+            'status' => $filters['status'] ?? '',
+            'dateFrom' => $filters['date_from'] ?? '',
+            'dateTo' => $filters['date_to'] ?? '',
+        ]);
+    }
+
+    /**
+     * Display only the authenticated member's communications.
+     */
+
+public function myCommunications(Request $request): View
+{
+    $filters = $request->validate([
+        'search' => ['nullable', 'string', 'max:150'],
+        'channel' => ['nullable', Rule::in(['SMS', 'EMAIL'])],
+        'status' => ['nullable', Rule::in(['PENDING', 'SENT', 'FAILED'])],
+        'date_from' => ['nullable', 'date'],
+        'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+    ]);
+
+    $search = trim($filters['search'] ?? '');
+    $channel = $filters['channel'] ?? '';
+    $status = $filters['status'] ?? '';
+    $dateFrom = $filters['date_from'] ?? '';
+    $dateTo = $filters['date_to'] ?? '';
+
+    $communications = UserCommunication::query()
+        ->where('user_id', $request->user()->id)
+        ->select([
+            'id',
+            'user_id',
+            'channel',
+            'recipient',
+            'subject',
+            'status',
+            'created_at',
+        ])
+        ->selectRaw('LEFT(message, 220) AS message_preview')
+        ->when($search !== '', function (Builder $query) use ($search): void {
+            $query->where(function (Builder $query) use ($search): void {
+                $query->where('recipient', 'like', '%'.$search.'%')
+                    ->orWhere('subject', 'like', '%'.$search.'%')
+                    ->orWhere('message', 'like', '%'.$search.'%');
+            });
+        })
+        ->when($channel !== '', fn (Builder $query) => $query->where('channel', $channel))
+        ->when($status !== '', fn (Builder $query) => $query->where('status', $status))
+        ->when($dateFrom !== '', fn (Builder $query) => $query->whereDate('created_at', '>=', $dateFrom))
+        ->when($dateTo !== '', fn (Builder $query) => $query->whereDate('created_at', '<=', $dateTo))
+        ->latest()
+        ->paginate(15)
+        ->withQueryString();
+
+    return view('pages.member-communications', compact(
+        'communications',
+        'search',
+        'channel',
+        'status',
+        'dateFrom',
+        'dateTo'
+    ));
+}
+
+public function showMyCommunication(
+    Request $request,
+    UserCommunication $communication
+) {
+    // Members can only view their own communications.
+    abort_unless(
+        (int) $communication->user_id === (int) $request->user()->id,
+        404
+    );
+
+    return response()->json([
+        'channel' => $communication->channel,
+        'status' => $communication->status,
+        'recipient' => $communication->recipient,
+        'subject' => $communication->subject,
+        'message' => $communication->message,
+        'date' => $communication->created_at?->format('d M Y, H:i'),
+    ]);
+}
+
+public function showAdminCommunication(
+    UserCommunication $communication
+): JsonResponse {
+    return response()->json([
+        'member' => $communication->user?->name ?? 'Unknown member',
+        'channel' => $communication->channel,
+        'status' => $communication->status,
+        'recipient' => $communication->recipient,
+        'subject' => $communication->subject,
+        'message' => $communication->message,
+        'provider' => $communication->provider,
+        'error_message' => $communication->error_message,
+        'provider_response' => $communication->provider_response,
+        'date' => $communication->created_at?->format('d M Y, H:i'),
+    ]);
+}
+
 }

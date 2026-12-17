@@ -16,47 +16,41 @@ Route::view('/', 'pages.home')->name('home');
 Route::middleware('guest')->group(function () {
     Route::get('/member-access', [MemberAccessController::class, 'show'])->name('member-access.show');
     Route::get('/member-access/change-contact', [MemberAccessController::class, 'changeContact'])->name('member-access.change-contact');
-    Route::post('/member-access/code', [MemberAccessController::class, 'requestCode'])
-        ->middleware('throttle:100,2')
-        ->name('member-access.request');
-    Route::post('/member-access/verify', [MemberAccessController::class, 'verifyCode'])
-        ->middleware('throttle:10,1')
-        ->name('member-access.verify');
+    Route::post('/member-access/code', [MemberAccessController::class, 'requestCode'])->middleware('throttle:100,2')->name('member-access.request');
+    Route::post('/member-access/verify', [MemberAccessController::class, 'verifyCode'])->middleware('throttle:10,1')->name('member-access.verify');
     Route::view('/member-access/help', 'auth.assistance')->name('member-access.help');
-
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store'])
-        ->middleware('throttle:5,1')
-        ->name('register.store');
-
+    Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:5,1')->name('register.store');
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
-        ->middleware('throttle:5,1')
-        ->name('login.store');
-
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
     Route::get('/forgot-password', [PasswordResetController::class, 'show'])->name('password.request');
-    Route::post('/forgot-password/code', [PasswordResetController::class, 'requestCode'])
-        ->middleware('throttle:10,2')
-        ->name('password.code');
-    Route::post('/forgot-password/verify', [PasswordResetController::class, 'verifyCode'])
-        ->middleware('throttle:10,2')
-        ->name('password.verify');
-    Route::put('/forgot-password', [PasswordResetController::class, 'updatePassword'])
-        ->middleware('throttle:5,2')
-        ->name('password.update');
+    Route::post('/forgot-password/code', [PasswordResetController::class, 'requestCode'])->middleware('throttle:10,2')->name('password.code');
+    Route::post('/forgot-password/verify', [PasswordResetController::class, 'verifyCode'])->middleware('throttle:10,2')->name('password.verify');
+    Route::put('/forgot-password', [PasswordResetController::class, 'updatePassword'])->middleware('throttle:5,2')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
     Route::get('/missions', [MissionParticipationController::class, 'index'])->name('member.missions.index');
     Route::get('/missions/{mission}/register', [MissionParticipationController::class, 'create'])->name('member.missions.register');
     Route::post('/missions/{mission}/register', [MissionParticipationController::class, 'store'])->name('member.missions.store');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/profile/password', [ProfileController::class, 'editPassword'])->name('profile.password.edit');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Member communications
+    Route::get('/my-communications', [AdminAccessController::class, 'myCommunications'])
+        ->name('member.communications.index');
+
+    Route::get('/my-communications/{communication}', [AdminAccessController::class, 'showMyCommunication'])
+        ->name('member.communications.show');
+
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
+    // Mission administration
     Route::middleware('permission:MANAGE MISSIONS')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/missions', [MissionController::class, 'index'])->name('missions.index');
         Route::get('/missions/create', [MissionController::class, 'create'])->name('missions.create');
@@ -64,21 +58,32 @@ Route::middleware('auth')->group(function () {
         Route::patch('/missions/{mission}/activation', [MissionController::class, 'toggleActivation'])->name('missions.activation');
     });
 
+    // User administration
     Route::middleware('permission:MANAGE USERS')->prefix('admin/access')->name('admin.access.')->group(function () {
         Route::get('/', [AdminAccessController::class, 'index'])->name('index');
         Route::get('/members', [AdminAccessController::class, 'members'])->name('members.index');
         Route::patch('/members/{user}/roles', [AdminAccessController::class, 'updateMemberRoles'])->name('members.roles.update');
+
         Route::get('/permissions', [AdminAccessController::class, 'permissions'])->name('permissions.index');
         Route::post('/roles', [AdminAccessController::class, 'storeRole'])->name('roles.store');
         Route::get('/roles/{role}/permissions', [AdminAccessController::class, 'editRolePermissions'])->name('roles.permissions.edit');
         Route::patch('/roles/{role}/permissions', [AdminAccessController::class, 'updateRolePermissions'])->name('roles.permissions.update');
         Route::patch('/roles/{role}', [AdminAccessController::class, 'updateRole'])->name('roles.update');
         Route::delete('/roles/{role}', [AdminAccessController::class, 'destroyRole'])->name('roles.destroy');
+
         Route::post('/permissions', [AdminAccessController::class, 'storePermission'])->name('permissions.store');
         Route::patch('/permissions/{permission}', [AdminAccessController::class, 'updatePermission'])->name('permissions.update');
         Route::delete('/permissions/{permission}', [AdminAccessController::class, 'destroyPermission'])->name('permissions.destroy');
+
         Route::get('/members/create', [AdminAccessController::class, 'createMember'])->name('members.create');
         Route::post('/members', [AdminAccessController::class, 'storeMember'])->name('members.store');
         Route::post('/members/lookup', [AdminAccessController::class, 'lookupMember'])->name('members.lookup');
+
+        // Admin communications
+        Route::get('/communications', [AdminAccessController::class, 'communications'])
+            ->name('communications.index');
+
+        Route::get('/communications/{communication}', [AdminAccessController::class, 'showAdminCommunication'])
+            ->name('communications.show');
     });
 });
