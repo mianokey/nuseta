@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\LegacyMemberLookupService;
+use App\Services\NusetaIdService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class RegisteredUserController extends Controller
+{
+    public function create(): View|RedirectResponse
+    {
+        $verifiedContact = session('member_registration_verified');
+
+        if (! is_array($verifiedContact) || ($verifiedContact['expires_at'] ?? 0) < now()->timestamp) {
+            return redirect()->route('member-access.show');
+        }
+
+        return view('auth.register', ['verifiedContact' => $verifiedContact]);
+    }
+
+    public function store(Request $request, LegacyMemberLookupService $legacyLookup, NusetaIdService $nusetaIds): RedirectResponse
+    {
+        $verifiedContact = $request->session()->get('member_registration_verified');
+
+        if (! is_array($verifiedContact) || ($verifiedContact['expires_at'] ?? 0) < now()->timestamp) {
+            $request->session()->forget('member_registration_verified');
+
+            return redirect()->route('member-access.show');
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'in:Mr.,Ms.,Mrs.,Prof,Dr.,Pastor,Reverend'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'regex:/^[0-9+() -]{7,32}$/'],
+            'whatsapp_same_as_phone' => ['sometimes', 'boolean'],
+            'whatsapp_phone' => ['exclude_if:whatsapp_same_as_phone,1', 'required', 'string', 'regex:/^[0-9+() -]{7,32}$/'],
+            'current_location' => ['required', 'string', 'max:160'],
+            'gender' => ['required', 'in:MALE,FEMALE'],
+            'membership_type' => ['required', 'in:STUDENT,EX-STUDENT,ASSOCIATE,AFFILIATE'],
+            'institution' => ['nullable', 'string', 'max:255', 'required_if:membership_type,STUDENT'],
+            'region' => ['exclude_if:membership_type,STUDENT', 'required', 'in:NAKURU,NAIROBI'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if (($verifiedContact['channel'] ?? null) !== 'sms'
+            || $this->digits($validated['phone']) !== $this->digits((string) ($verifiedContact['mobile'] ?? ''))) {
+            return redirect()->route('member-access.show')->withErrors(['phone' => 'Verify your mobile number before creating your account.']);
+        }
+
+        $emailExists = User::query()
+            ->whereRaw('LOWER(email) = ?', [Str::lower($validated['email'])])
+            ->exists();
+        $phoneVariants = $legacyLookup->mobileVariants($validated['phone']);
+        $phoneExists = $phoneVariants !== []
+            && User::query()->whereIn('phone', $phoneVariants)->exists();
+
+        if ($emailExists || $phoneExists) {
+            $request->session()->forget('member_registration_verified');
+            $loginIdentifier = $emailExists ? $validated['email'] : $validated['phone'];
+
+            return redirect()->route('login')
+                ->with('status', 'An account already uses one of these details. Sign in with your email or mobile number and password.')
+                ->withInput(['identifier' => $loginIdentifier]);
+        }
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'title' => $validated['title'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'whatsapp_phone' => ($validated['whatsapp_same_as_phone'] ?? false) ? $validated['phone'] : $validated['whatsapp_phone'],
+            'current_location' => $validated['current_location'],
+            'gender' => $validated['gender'],
+            'membership_type' => $validated['membership_type'],
+            'institution' => $validated['institution'] ?? null,
+            'region' => $validated['region'] ?? null,
+            'password' => $validated['password'],
+            'password_setup_required' => false,
+        ]);
+        $nusetaIds->assignForNewMember($user);
+        $user->assignRole('MEMBER');
+
+        Auth::login($user);
+        $request->session()->regenerate();
+        $request->session()->forget('member_registration_verified');
+
+        return redirect()->route('profile.edit')->with('status', 'Your member account is ready. Review your profile and access member services.');
+    }
+
+    private function digits(string $value): string
+    {
+        return (string) preg_replace('/\D+/', '', $value);
+    }
+}
