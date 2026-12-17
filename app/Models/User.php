@@ -12,6 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
+
 #[Fillable(['name', 'title', 'email', 'phone', 'whatsapp_phone', 'current_location', 'gender', 'membership_type', 'institution', 'region', 'legacy_biodata_id', 'password_setup_required', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -37,4 +38,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(MissionRegistration::class);
     }
+    public function communications(): HasMany
+{
+    return $this->hasMany(UserCommunication::class);
+}
+
 }
