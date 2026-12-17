@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::middleware('permission:manage missions')->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('permission:MANAGE MISSIONS')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/missions', [MissionController::class, 'index'])->name('missions.index');
         Route::get('/missions/create', [MissionController::class, 'create'])->name('missions.create');
         Route::post('/missions', [MissionController::class, 'store'])->name('missions.store');
