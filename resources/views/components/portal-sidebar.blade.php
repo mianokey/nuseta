@@ -104,7 +104,7 @@
                     </a>
 
                     <a class="{{ $active === 'admin-communications' ? 'active' : '' }}"
-                       href="{{ route('admin.access.communications.index') }}">
+                       href="{{ route('admin.access.members.create') }}">
                         <i class="fas fa-envelope-open-text"></i>
                         Communications
                     </a>
