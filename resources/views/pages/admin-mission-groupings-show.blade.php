@@ -31,27 +31,28 @@
                         gap: 18px;
                         margin-bottom: 23px;
                     }
+
                     .review-member-phone {
-    color: #475569;
-    font-size: .76rem;
-    font-weight: 700;
-    white-space: nowrap;
-    margin-left: auto;
-    flex-shrink: 0;
-}
+                        color: #475569;
+                        font-size: .76rem;
+                        font-weight: 700;
+                        white-space: nowrap;
+                        margin-left: auto;
+                        flex-shrink: 0;
+                    }
 
-.review-member-phone i {
-    color: #94a3b8;
-    margin-right: 4px;
-}
+                    .review-member-phone i {
+                        color: #94a3b8;
+                        margin-right: 4px;
+                    }
 
-@media(max-width: 575px) {
-    .review-member-phone {
-        margin-left: 48px;
-        width: calc(100% - 48px);
-        white-space: normal;
-    }
-}
+                    @media(max-width: 575px) {
+                        .review-member-phone {
+                            margin-left: 48px;
+                            width: calc(100% - 48px);
+                            white-space: normal;
+                        }
+                    }
 
 
                     .group-review-kicker {
@@ -126,7 +127,7 @@
                         margin-bottom: 25px;
                     }
 
-                    .group-review-summary > div {
+                    .group-review-summary>div {
                         background: #fff;
                         border: 1px solid #e9ebf2;
                         border-radius: 12px;
@@ -358,7 +359,7 @@
                             gap: 9px;
                         }
 
-                        .group-review-summary > div {
+                        .group-review-summary>div {
                             padding: 13px;
                         }
 
@@ -397,17 +398,17 @@
                 </style>
 
                 @if(session('status'))
-                    <div class="alert alert-success group-review-alert" role="status">
-                        <i class="fas fa-check-circle me-2"></i>
-                        {{ session('status') }}
-                    </div>
+                <div class="alert alert-success group-review-alert" role="status">
+                    <i class="fas fa-check-circle me-2"></i>
+                    {{ session('status') }}
+                </div>
                 @endif
 
                 @if($errors->any())
-                    <div class="alert alert-danger group-review-alert">
-                        <i class="fas fa-exclamation-circle me-2"></i>
-                        {{ $errors->first() }}
-                    </div>
+                <div class="alert alert-danger group-review-alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    {{ $errors->first() }}
+                </div>
                 @endif
 
                 <div class="group-review-header">
@@ -428,24 +429,22 @@
                     </div>
 
                     <div class="group-review-actions">
-                        <a href="{{ route('admin.mission-groupings.index') }}"
-                           class="group-review-btn back">
+                        <a href="{{ route('admin.mission-groupings.index') }}" class="group-review-btn back">
                             <i class="fas fa-arrow-left"></i>
                             Grouping history
                         </a>
 
                         @if($round->status === 'draft')
-                            <form method="POST"
-                                  action="{{ route('admin.mission-groupings.publish', $round) }}"
-                                  onsubmit="return confirm('Publish these groups? Members will be able to access the published grouping.');">
-                                @csrf
-                                @method('PATCH')
+                        <form method="POST" action="{{ route('admin.mission-groupings.publish', $round) }}"
+                            onsubmit="return confirm('Publish these groups? Members will be able to access the published grouping.');">
+                            @csrf
+                            @method('PATCH')
 
-                                <button type="submit" class="group-review-btn publish">
-                                    <i class="fas fa-check-circle"></i>
-                                    Publish Groups
-                                </button>
-                            </form>
+                            <button type="submit" class="group-review-btn publish">
+                                <i class="fas fa-check-circle"></i>
+                                Publish Groups
+                            </button>
+                        </form>
                         @endif
                     </div>
                 </div>
@@ -482,21 +481,21 @@
                 </div>
 
                 @if($round->groups->isNotEmpty())
-                    <div class="group-review-grid">
-                        @foreach($round->groups as $group)
-                            <article class="review-group-card">
+                <div class="group-review-grid">
+                    @foreach($round->groups as $group)
+                    <article class="review-group-card">
 
-                                <div class="review-group-title">
-                                    <h3>
-                                        <i class="fas fa-people-group me-2"></i>
-                                        {{ $group->name }}
-                                    </h3>
+                        <div class="review-group-title">
+                            <h3>
+                                <i class="fas fa-people-group me-2"></i>
+                                {{ $group->name }}
+                            </h3>
 
-                                    <span>{{ $group->members->count() }} members</span>
-                                </div>
+                            <span>{{ $group->members->count() }} members</span>
+                        </div>
 
-                                @foreach($group->members as $membership)
-@php
+                        @foreach($group->members as $membership)
+                        @php
     $member = $membership->user;
 
     $initials = collect(explode(' ', $member->name ?? 'M'))
@@ -513,68 +512,66 @@
 
     if (!$phoneDigits) {
         $maskedPhone = 'Not provided';
+    } elseif (strlen($phoneDigits) === 10) {
+        // Example: 0712345678 → 071•••5678
+        $maskedPhone = substr($phoneDigits, 0, 3)
+            . '•••'
+            . substr($phoneDigits, -4);
+    } elseif (strlen($phoneDigits) === 12 && str_starts_with($phoneDigits, '254')) {
+        // Example: 254712345678 → 254•••45678
+        $maskedPhone = substr($phoneDigits, 0, 3)
+            . '•••'
+            . substr($phoneDigits, -5);
     } else {
-        $prefix = str_starts_with($rawPhone, '+254')
-            ? '+254'
-            : (str_starts_with($phoneDigits, '254')
-                ? '254'
-                : substr($phoneDigits, 0, min(3, strlen($phoneDigits))));
-
-        $remaining = strlen($phoneDigits) - strlen($prefix);
-
-        if ($remaining > 3) {
-            $maskedPhone = $prefix
-                . str_repeat('•', $remaining - 3)
-                . substr($phoneDigits, -3);
-        } else {
-            $maskedPhone = str_repeat('•', max(0, $remaining))
-                . substr($phoneDigits, -min(3, $remaining));
-        }
+        // Fallback for other phone formats
+        $maskedPhone = substr($phoneDigits, 0, 3)
+            . '•••'
+            . substr($phoneDigits, -4);
     }
 @endphp
 
 
-                                    <div class="review-member">
-                                        <div class="review-avatar">
-                                            {{ $initials ?: 'M' }}
-                                        </div>
+                        <div class="review-member">
+                            <div class="review-avatar">
+                                {{ $initials ?: 'M' }}
+                            </div>
 
-                                        <div class="review-member-details">
-                                            <strong>
-                                                {{ $member->name ?? 'Member unavailable' }}
-                                            </strong>
+                            <div class="review-member-details">
+                                <strong>
+                                    {{ $member->name ?? 'Member unavailable' }}
+                                </strong>
 
-                                            <small>
-                                                {{ $member->gender ?: 'Gender not set' }}
+                                <small>
+                                    {{ $member->gender ?: 'Gender not set' }}
 
-                                                @if($member->institution)
-                                                    · {{ $member->institution }}
-                                                @endif
-                                            </small>
-                                        </div>
+                                    @if($member->institution)
+                                    · {{ $member->institution }}
+                                    @endif
+                                </small>
+                            </div>
 
-                                        @if($member && $group->leader_user_id === $member->id)
-                                            <span class="review-leader">
-                                                <i class="fas fa-crown"></i> Leader
-                                            </span>
-                                        @endif
-                                        <div class="review-member-phone">
-    <i class="fas fa-phone-alt"></i>
-    {{ $maskedPhone }}
-</div>
+                            @if($member && $group->leader_user_id === $member->id)
+                            <span class="review-leader">
+                                <i class="fas fa-crown"></i> Leader
+                            </span>
+                            @endif
+                            <div class="review-member-phone">
+                                <i class="fas fa-phone-alt"></i>
+                                {{ $maskedPhone }}
+                            </div>
 
-                                    </div>
-                                @endforeach
-
-                            </article>
+                        </div>
                         @endforeach
-                    </div>
+
+                    </article>
+                    @endforeach
+                </div>
                 @else
-                    <div class="group-review-empty">
-                        <i class="fas fa-users-slash"></i>
-                        <h3>No groups found</h3>
-                        <p class="mb-0">This grouping round does not contain any saved groups.</p>
-                    </div>
+                <div class="group-review-empty">
+                    <i class="fas fa-users-slash"></i>
+                    <h3>No groups found</h3>
+                    <p class="mb-0">This grouping round does not contain any saved groups.</p>
+                </div>
                 @endif
 
                 <div class="group-review-footer">
@@ -585,10 +582,10 @@
                     </div>
 
                     @if($round->published_at)
-                        <div>
-                            <i class="fas fa-check-circle me-1"></i>
-                            Published {{ $round->published_at->format('d M Y, H:i') }}
-                        </div>
+                    <div>
+                        <i class="fas fa-check-circle me-1"></i>
+                        Published {{ $round->published_at->format('d M Y, H:i') }}
+                    </div>
                     @endif
                 </div>
 
