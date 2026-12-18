@@ -212,4 +212,18 @@ class MissionGroupingController extends Controller
             ->route('admin.mission-groupings.show', $round)
             ->with('status', 'Grouping round published successfully.');
     }
+
+    public function destroy(MissionGroupingRound $round): RedirectResponse
+{
+    $missionName = $round->mission?->name ?? 'Mission';
+
+    DB::transaction(function () use ($round) {
+        $round->delete();
+    });
+
+    return redirect()
+        ->route('admin.mission-groupings.index')
+        ->with('status', 'Grouping for '.$missionName.' on '.$round->mission_date->format('d M Y').' has been deleted.');
+}
+
 }

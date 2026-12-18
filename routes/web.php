@@ -51,22 +51,23 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    // Mission administration
-    Route::middleware('permission:MANAGE MISSIONS')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/missions', [MissionController::class, 'index'])->name('missions.index');
-        Route::get('/missions/create', [MissionController::class, 'create'])->name('missions.create');
-        Route::post('/missions', [MissionController::class, 'store'])->name('missions.store');
-        Route::patch('/missions/{mission}/activation', [MissionController::class, 'toggleActivation'])->name('missions.activation');
+ // Mission administration
+Route::middleware('permission:MANAGE MISSIONS')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/missions', [MissionController::class, 'index'])->name('missions.index');
+    Route::get('/missions/create', [MissionController::class, 'create'])->name('missions.create');
+    Route::post('/missions', [MissionController::class, 'store'])->name('missions.store');
+    Route::patch('/missions/{mission}/activation', [MissionController::class, 'toggleActivation'])->name('missions.activation');
 
-                // Mission grouping management
-        Route::get('/mission-groupings', [MissionGroupingController::class, 'index'])->name('mission-groupings.index');
-        Route::get('/mission-groupings/create', [MissionGroupingController::class, 'create'])->name('mission-groupings.create');
-        Route::post('/mission-groupings/generate', [MissionGroupingController::class, 'generate'])->name('mission-groupings.generate');
-        Route::get('/mission-groupings/{round}', [MissionGroupingController::class, 'show'])->name('mission-groupings.show');
-        Route::patch('/mission-groupings/{round}/publish', [MissionGroupingController::class, 'publish'])->name('mission-groupings.publish');
-        Route::get('/missions/{mission}/registrations', [MissionController::class, 'registrations'])->name('missions.registrations');
+    // Mission grouping management
+    Route::get('/mission-groupings', [MissionGroupingController::class, 'index'])->name('mission-groupings.index');
+    Route::get('/mission-groupings/create', [MissionGroupingController::class, 'create'])->name('mission-groupings.create');
+    Route::post('/mission-groupings/generate', [MissionGroupingController::class, 'generate'])->name('mission-groupings.generate');
+    Route::get('/mission-groupings/{round}', [MissionGroupingController::class, 'show'])->name('mission-groupings.show');
+    Route::patch('/mission-groupings/{round}/publish', [MissionGroupingController::class, 'publish'])->name('mission-groupings.publish');
+    Route::delete('/mission-groupings/{round}', [MissionGroupingController::class, 'destroy'])->name('mission-groupings.destroy');
 
-    });
+    Route::get('/missions/{mission}/registrations', [MissionController::class, 'registrations'])->name('missions.registrations');
+});
 
     // User administration
     Route::middleware('permission:MANAGE USERS')->prefix('admin/access')->name('admin.access.')->group(function () {

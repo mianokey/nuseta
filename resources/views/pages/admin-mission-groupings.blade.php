@@ -19,6 +19,39 @@
             <main class="member-dashboard-main">
 
                 <style>
+                    .admin-groupings-page .grouping-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.admin-groupings-page .grouping-delete-btn {
+    border: 1px solid #fee2e2;
+    background: #fff;
+    color: #dc2626;
+    border-radius: 7px;
+    padding: 7px 11px;
+    font-size: .8rem;
+    font-weight: 750;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.admin-groupings-page .grouping-delete-btn:hover {
+    background: #dc2626;
+    color: #fff;
+}
+
+@media (max-width: 575.98px) {
+    .admin-groupings-page .grouping-card-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
                     .admin-groupings-page {
                         --grouping-blue: #00096A;
                         --grouping-orange: #EF4700;
@@ -372,19 +405,32 @@
                                 </div>
                             </div>
 
-                            <div class="grouping-card-footer">
-                                <span class="grouping-created">
-                                    <i class="far fa-clock me-1"></i>
-                                    Created {{ $round->created_at->format('d M Y, h:i A') }}
-                                </span>
+<div class="grouping-card-footer">
+    <span class="grouping-created">
+        <i class="far fa-clock me-1"></i>
+        Created {{ $round->created_at->format('d M Y, h:i A') }}
+    </span>
 
-                                <a href="{{ route('admin.mission-groupings.show', $round) }}"
-                                   class="grouping-view">
-                                    Review grouping
-                                    <i class="fas fa-arrow-right"></i>
-                                </a>
-                            </div>
+    <div class="grouping-card-actions">
+        <a href="{{ route('admin.mission-groupings.show', $round) }}"
+           class="grouping-view">
+            Review grouping
+            <i class="fas fa-arrow-right"></i>
+        </a>
 
+        <form method="POST"
+              action="{{ route('admin.mission-groupings.destroy', $round) }}"
+              onsubmit="return confirm('Are you sure you want to permanently delete this {{ $round->status }} grouping? This will remove all its groups and member assignments.');">
+            @csrf
+            @method('DELETE')
+
+            <button type="submit" class="grouping-delete-btn">
+                <i class="fas fa-trash-alt"></i>
+                Delete
+            </button>
+        </form>
+    </div>
+</div>
                         </article>
                     @endforeach
 
