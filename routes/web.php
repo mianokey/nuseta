@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/mission-groupings/generate', [MissionGroupingController::class, 'generate'])->name('mission-groupings.generate');
         Route::get('/mission-groupings/{round}', [MissionGroupingController::class, 'show'])->name('mission-groupings.show');
         Route::patch('/mission-groupings/{round}/publish', [MissionGroupingController::class, 'publish'])->name('mission-groupings.publish');
+        Route::get('/missions/{mission}/registrations', [MissionController::class, 'registrations'])->name('missions.registrations');
 
     });
 
