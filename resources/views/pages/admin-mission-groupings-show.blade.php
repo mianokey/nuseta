@@ -31,6 +31,28 @@
                         gap: 18px;
                         margin-bottom: 23px;
                     }
+                    .review-member-phone {
+    color: #475569;
+    font-size: .76rem;
+    font-weight: 700;
+    white-space: nowrap;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.review-member-phone i {
+    color: #94a3b8;
+    margin-right: 4px;
+}
+
+@media(max-width: 575px) {
+    .review-member-phone {
+        margin-left: 48px;
+        width: calc(100% - 48px);
+        white-space: normal;
+    }
+}
+
 
                     .group-review-kicker {
                         color: #EF4700;
@@ -474,15 +496,43 @@
                                 </div>
 
                                 @foreach($group->members as $membership)
-                                    @php
-                                        $member = $membership->user;
+@php
+    $member = $membership->user;
 
-                                        $initials = collect(explode(' ', $member->name ?? 'M'))
-                                            ->filter()
-                                            ->take(2)
-                                            ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
-                                            ->implode('');
-                                    @endphp
+    $initials = collect(explode(' ', $member->name ?? 'M'))
+        ->filter()
+        ->take(2)
+        ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+        ->implode('');
+
+    $rawPhone = trim((string) (
+        $member?->phone ?: $member?->whatsapp_phone
+    ));
+
+    $phoneDigits = preg_replace('/\D+/', '', $rawPhone);
+
+    if (!$phoneDigits) {
+        $maskedPhone = 'Not provided';
+    } else {
+        $prefix = str_starts_with($rawPhone, '+254')
+            ? '+254'
+            : (str_starts_with($phoneDigits, '254')
+                ? '254'
+                : substr($phoneDigits, 0, min(3, strlen($phoneDigits))));
+
+        $remaining = strlen($phoneDigits) - strlen($prefix);
+
+        if ($remaining > 3) {
+            $maskedPhone = $prefix
+                . str_repeat('•', $remaining - 3)
+                . substr($phoneDigits, -3);
+        } else {
+            $maskedPhone = str_repeat('•', max(0, $remaining))
+                . substr($phoneDigits, -min(3, $remaining));
+        }
+    }
+@endphp
+
 
                                     <div class="review-member">
                                         <div class="review-avatar">
@@ -508,6 +558,11 @@
                                                 <i class="fas fa-crown"></i> Leader
                                             </span>
                                         @endif
+                                        <div class="review-member-phone">
+    <i class="fas fa-phone-alt"></i>
+    {{ $maskedPhone }}
+</div>
+
                                     </div>
                                 @endforeach
 
