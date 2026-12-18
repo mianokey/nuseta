@@ -8,6 +8,7 @@ use App\Http\Controllers\MissionController;
 use App\Http\Controllers\MissionParticipationController;
 use App\Http\Controllers\AdminAccessController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MissionGroupingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/missions/create', [MissionController::class, 'create'])->name('missions.create');
         Route::post('/missions', [MissionController::class, 'store'])->name('missions.store');
         Route::patch('/missions/{mission}/activation', [MissionController::class, 'toggleActivation'])->name('missions.activation');
+
+                // Mission grouping management
+        Route::get('/mission-groupings', [MissionGroupingController::class, 'index'])->name('mission-groupings.index');
+        Route::get('/mission-groupings/create', [MissionGroupingController::class, 'create'])->name('mission-groupings.create');
+        Route::post('/mission-groupings/generate', [MissionGroupingController::class, 'generate'])->name('mission-groupings.generate');
+        Route::get('/mission-groupings/{round}', [MissionGroupingController::class, 'show'])->name('mission-groupings.show');
+        Route::patch('/mission-groupings/{round}/publish', [MissionGroupingController::class, 'publish'])->name('mission-groupings.publish');
+
     });
 
     // User administration
@@ -78,12 +87,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/members/create', [AdminAccessController::class, 'createMember'])->name('members.create');
         Route::post('/members', [AdminAccessController::class, 'storeMember'])->name('members.store');
         Route::post('/members/lookup', [AdminAccessController::class, 'lookupMember'])->name('members.lookup');
-
         // Admin communications
-        Route::get('/communications', [AdminAccessController::class, 'communications'])
-            ->name('communications.index');
+        Route::get('/communications', [AdminAccessController::class, 'communications'])->name('communications.index');
+        Route::get('/communications/{communication}', [AdminAccessController::class, 'showAdminCommunication'])->name('communications.show');
+        // Send a custom SMS or email to a member
+        Route::post('/members/{user}/messages',[AdminAccessController::class, 'sendMemberMessage'])->name('members.messages.send');
+        // Generate and send a member password-reset link
+        Route::post('/members/{user}/password-reset',[AdminAccessController::class, 'sendMemberPasswordReset'])->name('members.password-reset');
 
-        Route::get('/communications/{communication}', [AdminAccessController::class, 'showAdminCommunication'])
-            ->name('communications.show');
+        Route::get('/members/{user}/missions/register', [MissionParticipationController::class, 'adminCreate'])->name('members.missions.create');
+        Route::get('/members/{user}/missions/{mission}/register', [MissionParticipationController::class, 'adminForm'])->name('members.missions.form');
+        Route::post('/members/{user}/missions/{mission}/register', [MissionParticipationController::class, 'adminStore'])->name('members.missions.store');
+
     });
 });

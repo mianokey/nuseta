@@ -38,6 +38,11 @@
                         @method('PATCH')
                         <button type="submit" class="btn {{ $mission->is_active ? 'btn-outline-secondary' : 'btn-nuseta' }}">{{ $mission->is_active ? 'Mark inactive' : 'Mark active' }}</button>
                     </form>
+                    <a href="{{ route('admin.mission-groupings.index') }}"
+   class="btn btn-outline-primary">
+    <i class="fas fa-people-group me-1"></i> Door-Door Groupings
+</a>
+
                 </div>
             </article>
         @empty

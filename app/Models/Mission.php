@@ -44,4 +44,9 @@ class Mission extends Model
     {
         return $this->hasMany(MissionRegistration::class);
     }
+    public function groupingRounds(): HasMany
+{
+    return $this->hasMany(MissionGroupingRound::class);
+}
+
 }

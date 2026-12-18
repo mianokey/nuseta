@@ -43,4 +43,11 @@ return [
         'access_key' => env('ONFON_ACCESS_KEY'),
     ],
 
+    'grouping' => [
+    'url' => env('GROUPING_API_URL', 'https://grouping-api.nuseta.co.ke'),
+    'api_key' => env('GROUPING_API_KEY'),
+    'timeout' => 30,
+],
+
+
 ];
